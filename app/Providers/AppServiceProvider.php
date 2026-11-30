@@ -16,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
 {
-    View::composer(['dashboard', 'notifications', 'customer.*'], function ($view) {
+    View::composer(['welcome', 'notifications', 'customer.*'], function ($view) {
 
         if (Auth::check()) {
             $view->with('bookings',

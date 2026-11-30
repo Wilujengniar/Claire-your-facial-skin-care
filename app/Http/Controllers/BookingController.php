@@ -249,18 +249,6 @@ class BookingController extends Controller
     }
 
 
-    // =========================================
-    // ADMIN MENYELESAIKAN BOOKING (JIKA MASIH DIPAKAI)
-    // =========================================
-
-    public function complete($id)
-    {
-        return back()->with(
-            'error',
-            'Penyelesaian treatment dilakukan oleh terapis yang ditugaskan.'
-        );
-    }
-
 
     // =========================================
     // CUSTOMER MELIHAT BOOKING
@@ -272,7 +260,7 @@ class BookingController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('dashboard', compact('bookings'));
+        return view('welcome', ['bookings' => $bookings, 'notifications' => collect()]);
     }
 
 
@@ -282,10 +270,17 @@ class BookingController extends Controller
 
     public function notifications()
     {
-        $bookings = Booking::where('user_id', Auth::id())
-            ->where('is_hidden', false)
-            ->latest()
-            ->get();
+        $user = Auth::user();
+
+        $query = Booking::where('is_hidden', false)->latest();
+
+        if ($user->role === 'admin') {
+            // Admin melihat semua notifikasi booking, bukan hanya milik sendiri.
+            $bookings = $query->get();
+        } else {
+            // Customer hanya melihat notifikasi booking milik sendiri.
+            $bookings = $query->where('user_id', $user->id)->get();
+        }
 
         return view('notifications', compact('bookings'));
     }

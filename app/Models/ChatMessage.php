@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ChatMessage extends Model
 {
@@ -22,9 +21,5 @@ class ChatMessage extends Model
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_id');
-    }
-    public function chat1(): HasOne
-    {
-        return $this->hasOne(Chat::class, 'booking_assignment_id');
     }
 }

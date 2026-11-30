@@ -1,44 +1,37 @@
 <?php
 
-namespace App\Http\Controllers;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use App\Models\Booking;
-use Illuminate\Support\Facades\Auth;
-
-class TherapistController extends Controller
+return new class extends Migration
 {
-    public function index()
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
     {
-        $therapistId = Auth::id();
-
-        // Semua booking yang ditugaskan
-        $bookings = Booking::with('user')
-            ->where('therapist_id', $therapistId)
-            ->orderBy('booking_date', 'asc')
-            ->orderBy('booking_time', 'asc')
-            ->get();
-
-        // Statistik booking
-        $totalBooking = $bookings->count();
-
-        $pendingBooking = $bookings
-            ->where('status', 'pending')
-            ->count();
-
-        $approvedBooking = $bookings
-            ->where('status', 'approved')
-            ->count();
-
-        $completedBooking = $bookings
-            ->where('status', 'completed')
-            ->count();
-
-        return view('therapist.dashboard', compact(
-            'bookings',
-            'totalBooking',
-            'pendingBooking',
-            'approvedBooking',
-            'completedBooking'
-        ));
+        Schema::table('bookings', function (Blueprint $table) {
+            // Aman dijalankan walau kolom sudah ditambahkan manual sebelumnya.
+            if (!Schema::hasColumn('bookings', 'therapist_id')) {
+                $table->foreignId('therapist_id')
+                    ->nullable()
+                    ->after('user_id')
+                    ->constrained('users')
+                    ->nullOnDelete();
+            }
+        });
     }
-}
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('bookings', function (Blueprint $table) {
+            if (Schema::hasColumn('bookings', 'therapist_id')) {
+                $table->dropConstrainedForeignId('therapist_id');
+            }
+        });
+    }
+};

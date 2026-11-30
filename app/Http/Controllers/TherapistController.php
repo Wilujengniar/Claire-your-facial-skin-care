@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\BookingAssignment;
+use App\Models\Chat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -183,6 +184,18 @@ class TherapistController extends Controller
             $booking->update([
                 'status' => 'completed',
             ]);
+
+            // Tandai chat selesai; masih bisa diakses 24 jam setelahnya.
+            Chat::updateOrCreate(
+                ['booking_assignment_id' => $assignment->id],
+                [
+                    'booking_id' => $booking->id,
+                    'customer_id' => $booking->user_id,
+                    'therapist_id' => $assignment->therapist_id,
+                    'completed_at' => now(),
+                    'expires_at' => now()->addHours(24),
+                ]
+            );
         });
 
         return back()->with(

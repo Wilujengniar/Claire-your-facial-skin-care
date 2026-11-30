@@ -19,11 +19,6 @@ Broadcast::channel('admin.assignments', function ($user) {
 });
 
 // Channel khusus Worker untuk penugasan baru
-Broadcast::channel('worker.assignments.{workerId}', function ($user, $workerId) {
-    return $user->role === 'therapist'
-        && (int) $user->id === (int) $workerId;
-});
-
 // Channel khusus Chat Customer dan Worker
 Broadcast::channel('chat.{chatId}', function ($user, $chatId) {
     $chat = Chat::find($chatId);

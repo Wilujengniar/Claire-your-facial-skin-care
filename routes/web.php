@@ -181,15 +181,17 @@ Route::middleware(['auth', 'role:therapist'])->group(function () {
 
 
 
-// CHAT CUSTOMER DAN WORKER
-Route::get('/chat/booking/{bookingId}', [ChatController::class, 'open'])
-    ->name('chat.open');
+// CHAT CUSTOMER DAN WORKER (hanya untuk user yang login; peserta dicek di controller)
+Route::middleware('auth')->group(function () {
+    Route::get('/chat/booking/{bookingId}', [ChatController::class, 'open'])
+        ->name('chat.open');
 
-Route::get('/chat/{chat}/messages', [ChatController::class, 'messages'])
-    ->name('chat.messages');
+    Route::get('/chat/{chat}/messages', [ChatController::class, 'messages'])
+        ->name('chat.messages');
 
-Route::post('/chat/{chat}/messages', [ChatController::class, 'send'])
-    ->name('chat.send');
+    Route::post('/chat/{chat}/messages', [ChatController::class, 'send'])
+        ->name('chat.send');
+});
 
 
 

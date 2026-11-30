@@ -392,6 +392,7 @@
                         @endif
                     </div>
 
+                    @if(auth()->user() && auth()->user()->role === 'customer')
                     <form method="POST"
                         action="{{ route('notifications.hide', $b->id) }}"
                         onsubmit="return confirm('Apakah kamu yakin ingin menghapus notifikasi ini?')">
@@ -403,6 +404,7 @@
                         </button>
 
                     </form>
+                    @endif
 
                 </div>
 

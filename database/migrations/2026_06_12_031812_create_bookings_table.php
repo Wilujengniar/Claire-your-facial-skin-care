@@ -25,12 +25,18 @@ return new class extends Migration
 
             $table->time('booking_time');
 
+            // Nomor kontak customer
+            $table->string('phone', 20)->nullable();
+
+            // Alamat rumah (dipakai bila place = home)
+            $table->text('address')->nullable();
+
             $table->text('notes')->nullable();
 
             $table->enum(
                 'status',
-                ['pending', 'approved', 'rejected']
-            )->default('pending');
+                ['pending', 'approved', 'rejected', 'completed']
+            )->nullable()->default('pending');
 
             $table->timestamps();
         });
