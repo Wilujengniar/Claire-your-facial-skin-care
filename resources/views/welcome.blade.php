@@ -40,6 +40,26 @@
 
 <body>
 
+    @if(session('success'))
+        <div class="fixed top-4 right-4 z-50 max-w-sm rounded-lg bg-green-600 text-white px-4 py-3 shadow-lg" role="status">
+            {{ session('success') }}
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="fixed top-4 right-4 z-50 max-w-sm rounded-lg bg-red-600 text-white px-4 py-3 shadow-lg" role="alert">
+            {{ session('error') }}
+        </div>
+    @endif
+    @if($errors->any())
+        <div class="fixed top-4 right-4 z-50 max-w-sm rounded-lg bg-red-600 text-white px-4 py-3 shadow-lg" role="alert">
+            <ul class="list-disc pl-4">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <header>
         <div class="header-container">
             <a href="/">
@@ -453,7 +473,7 @@
             <div
                 class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative flex flex-col">
                 <button onclick="closeModal('deep-cleansing')"
-                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors">
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors" aria-label="Tutup" title="Tutup">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -520,7 +540,7 @@
             <div
                 class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative flex flex-col">
                 <button onclick="closeModal('glow-brightening')"
-                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors">
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors" aria-label="Tutup" title="Tutup">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -586,7 +606,7 @@
             <div
                 class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative flex flex-col">
                 <button onclick="closeModal('anti-aging')"
-                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors">
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors" aria-label="Tutup" title="Tutup">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -653,7 +673,7 @@
             <div
                 class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative flex flex-col">
                 <button onclick="closeModal('acne-clear')"
-                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors">
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors" aria-label="Tutup" title="Tutup">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -719,7 +739,7 @@
             <div
                 class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative flex flex-col">
                 <button onclick="closeModal('hydro-boost')"
-                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors">
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors" aria-label="Tutup" title="Tutup">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -784,7 +804,7 @@
             <div
                 class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative flex flex-col">
                 <button onclick="closeModal('laser-rejuvenation')"
-                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors">
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur shadow flex items-center justify-center text-gray-600 hover:text-claireDark transition-colors" aria-label="Tutup" title="Tutup">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

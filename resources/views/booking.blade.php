@@ -338,8 +338,12 @@ const totalPrice = document.getElementById("totalPrice");
 const serviceFee = 10000;
 
 function updatePrice() {
+    if (!treatment || !selectedTreatment || !totalPrice) return;
+
     const selectedOption = treatment.options[treatment.selectedIndex];
-    const price = parseInt(selectedOption.dataset.price, 10);
+    if (!selectedOption) return;
+
+    const price = parseInt(selectedOption.dataset.price, 10) || 0;
 
     selectedTreatment.innerText =
         "Rp " + price.toLocaleString("id-ID");
@@ -348,7 +352,9 @@ function updatePrice() {
         "Rp " + (price + serviceFee).toLocaleString("id-ID");
 }
 
-treatment.addEventListener("change", updatePrice);
+if (treatment) {
+    treatment.addEventListener("change", updatePrice);
+}
 
 updatePrice();
 
@@ -362,7 +368,9 @@ document.querySelectorAll('input[name="place"]').forEach((radio) => {
     radio.addEventListener("change", () => {
         const isHome = radio.checked && radio.value === "home";
 
-        addressBox.classList.toggle("hidden", !isHome);
+        if (addressBox) {
+            addressBox.classList.toggle("hidden", !isHome);
+        }
 
         if (addressInput) {
             addressInput.required = isHome;
@@ -394,13 +402,15 @@ function getLocalDate() {
 
 // Tanggal sebelum hari ini tidak dapat dipilih
 function setTanggalMinimum() {
+    if (!tanggalBooking) return;
+
     tanggalBooking.min = getLocalDate();
 
     // Jika tanggal yang sudah dipilih menjadi tanggal lampau,
     // kosongkan pilihan tanggal dan jam.
     if (tanggalBooking.value && tanggalBooking.value < getLocalDate()) {
         tanggalBooking.value = "";
-        jamBooking.value = "";
+        if (jamBooking) jamBooking.value = "";
     }
 }
 
@@ -408,6 +418,8 @@ function setTanggalMinimum() {
 // ================= TIME VALIDATION =================
 
 function updateAvailableTimes() {
+    if (!tanggalBooking || !jamBooking) return;
+
     const now = new Date();
 
     const hariIni = getLocalDate();
@@ -437,6 +449,8 @@ function updateAvailableTimes() {
         jamBooking.value = "";
     }
 
+    if (!timeMessage) return;
+
     if (tanggalDipilih === hariIni) {
         timeMessage.textContent =
             "Jam yang sudah berlalu tidak dapat dipilih.";
@@ -450,10 +464,12 @@ function updateAvailableTimes() {
 
 
 // Jalankan validasi ketika tanggal berubah
-tanggalBooking.addEventListener("change", () => {
-    jamBooking.value = "";
-    updateAvailableTimes();
-});
+if (tanggalBooking) {
+    tanggalBooking.addEventListener("change", () => {
+        if (jamBooking) jamBooking.value = "";
+        updateAvailableTimes();
+    });
+}
 
 // Atur tanggal minimum ketika halaman dibuka
 setTanggalMinimum();
@@ -472,7 +488,7 @@ setInterval(() => {
 
 const bookingForm = document.getElementById("bookingForm");
 
-bookingForm.addEventListener("submit", function (event) {
+if (bookingForm) bookingForm.addEventListener("submit", function (event) {
     const hariIni = getLocalDate();
 
     if (!tanggalBooking.value || tanggalBooking.value < hariIni) {

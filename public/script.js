@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
         hamburger.addEventListener("click", () => {
             // Toggle class 'active' pada navbar
             navbar.classList.toggle("active");
-            
+
             // Opsional: Animasi icon hamburger menjadi 'X'
             if (navbar.classList.contains("active")) {
                 hamburger.innerHTML = "✕"; // Ganti icon jadi silang
@@ -27,25 +27,29 @@ const observer = new IntersectionObserver((entries) => {
       }
     });
   }, { threshold: 0.1 });
-  
+
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-  
+
   // Logika untuk Dot Pagination
   const grid = document.getElementById('reviewGrid');
   const dots = document.querySelectorAll('.dot');
-  
-  grid.addEventListener('scroll', () => {
-    const scrollIndex = Math.round(grid.scrollLeft / (grid.clientWidth / 1.5));
-    dots.forEach((dot, idx) => {
-      dot.classList.toggle('active', idx === Math.min(scrollIndex, dots.length - 1));
-    });
-  });
-  
+
+  if (grid) {
+      grid.addEventListener('scroll', () => {
+          const scrollIndex = Math.round(grid.scrollLeft / (grid.clientWidth / 1.5));
+          dots.forEach((dot, idx) => {
+              dot.classList.toggle('active', idx === Math.min(scrollIndex, dots.length - 1));
+          });
+      });
+  }
+
   // jam
   document.addEventListener("DOMContentLoaded", () => {
     // Ambil elemen angka
     const minutesElement = document.getElementById("minutes");
     const secondsElement = document.getElementById("seconds");
+
+    if (!minutesElement || !secondsElement) return;
 
     // Ambil nilai awal dari HTML dan ubah jadi angka
     let minutes = parseInt(minutesElement.innerText);
@@ -64,7 +68,7 @@ const observer = new IntersectionObserver((entries) => {
             } else {
                 // Jika menit dan detik sudah 0 semua
                 clearInterval(countdownInterval);
-                alert("Promo Berakhir!");
+                // Promo habis; tidak pakai alert() agar tidak memblokir UI.
             }
         }
 
@@ -109,34 +113,38 @@ const notifBtn = document.getElementById("notifBtn");
 const notifPanel = document.getElementById("notifPanel");
 const closeNotif = document.getElementById("closeNotif");
 
-// open
-notifBtn.addEventListener("click", () => {
-    notifPanel.classList.add("active");
-});
+if (notifBtn && notifPanel) {
+    // open
+    notifBtn.addEventListener("click", () => {
+        notifPanel.classList.add("active");
+    });
+
+    // klik luar untuk close
+    document.addEventListener("click", function(e){
+        if(
+            !notifPanel.contains(e.target) &&
+            e.target !== notifBtn
+        ){
+            notifPanel.classList.remove("active");
+        }
+    });
+}
 
 // close button
-closeNotif.addEventListener("click", () => {
-    notifPanel.classList.remove("active");
-});
-
-// klik luar untuk close
-document.addEventListener("click", function(e){
-    if(
-        !notifPanel.contains(e.target) &&
-        e.target !== notifBtn
-    ){
+if (closeNotif && notifPanel) {
+    closeNotif.addEventListener("click", () => {
         notifPanel.classList.remove("active");
-    }
-});
+    });
+}
 
 /* pilihan menu icon saat mode hp */
 
 function toggleFab(){
 
-    document
-        .querySelector('.fab-container')
-        .classList
-        .toggle('active');
+    const fabContainer = document.querySelector('.fab-container');
+    if (fabContainer) {
+        fabContainer.classList.toggle('active');
+    }
 
 }
 
@@ -146,9 +154,11 @@ function toggleFab(){
 
     const tanggalBooking = document.getElementById('booking_date');
 
-    const hariIni = new Date();
-    const tahun = hariIni.getFullYear();
-    const bulan = String(hariIni.getMonth() + 1).padStart(2, '0');
-    const tanggal = String(hariIni.getDate()).padStart(2, '0');
+    if (tanggalBooking) {
+        const hariIni = new Date();
+        const tahun = hariIni.getFullYear();
+        const bulan = String(hariIni.getMonth() + 1).padStart(2, '0');
+        const tanggal = String(hariIni.getDate()).padStart(2, '0');
 
-    tanggalBooking.min = `${tahun}-${bulan}-${tanggal}`;
+        tanggalBooking.min = `${tahun}-${bulan}-${tanggal}`;
+    }

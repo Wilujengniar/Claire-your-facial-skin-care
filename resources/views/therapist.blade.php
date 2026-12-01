@@ -2434,6 +2434,9 @@
             <!-- STATISTICS -->
             @php
             $totalBase = max((int) $totalBooking, 1);
+            $pendingPct = round(((int) $pendingBooking / $totalBase) * 100);
+            $approvedPct = round(((int) $approvedBooking / $totalBase) * 100);
+            $completedPct = round(((int) $completedBooking / $totalBase) * 100);
             @endphp
 
             <div>
@@ -2450,17 +2453,17 @@
 
                     <div class="stat-row">
                         <div class="stat-line"><span>Menunggu Respons</span><b>{{ $pendingBooking }}</b></div>
-                        <div class="bar bar-pending"><span style="width: {{ round($pendingBooking / $totalBase * 100) }}%;"></span></div>
+                        <div class="bar bar-pending"><span style="{{ 'width:' . $pendingPct . '%;' }}"></span></div>
                     </div>
 
                     <div class="stat-row">
                         <div class="stat-line"><span>Diterima</span><b>{{ $approvedBooking }}</b></div>
-                        <div class="bar bar-approved"><span style="width: {{ round($approvedBooking / $totalBase * 100) }}%;"></span></div>
+                        <div class="bar bar-approved"><span style="{{ 'width:' . $approvedPct . '%;' }}"></span></div>
                     </div>
 
                     <div class="stat-row">
                         <div class="stat-line"><span>Selesai</span><b>{{ $completedBooking }}</b></div>
-                        <div class="bar bar-done"><span style="width: {{ round($completedBooking / $totalBase * 100) }}%;"></span></div>
+                        <div class="bar bar-done"><span style="{{ 'width:' . $completedPct . '%;' }}"></span></div>
                     </div>
 
                 </div>
