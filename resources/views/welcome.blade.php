@@ -88,7 +88,9 @@
                 <div class="icons">
 
                     <!-- NOTIFICATION -->
-                    <i class="fa-solid fa-bell" id="notifBtn"></i>
+                    <button type="button" class="notif-trigger" id="notifBtn" aria-label="Buka notifikasi" aria-expanded="false" aria-controls="notifPanel">
+                        <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                    </button>
 
                     <!-- SEARCH -->
                     <i class="fa-solid fa-magnifying-glass"></i>
@@ -104,37 +106,60 @@
 
             </div>
             <!-- SIDEBAR NOTIF -->
-            <div class="notif-panel" id="notifPanel">
+            <div class="notif-panel" id="notifPanel" role="dialog" aria-modal="false" aria-labelledby="notifTitle" aria-hidden="true">
 
                 <div class="notif-header">
-                    <h4>Notifikasi</h4>
-                    <i class="fa-solid fa-xmark" id="closeNotif"></i>
+                    <div class="notif-heading">
+                        <span class="notif-heading-icon">
+                            <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                        </span>
+                        <div>
+                            <h4 id="notifTitle">Notifikasi</h4>
+                            <p>Update terbaru booking kamu</p>
+                        </div>
+                    </div>
+
+                    <div class="notif-header-actions">
+                        @if($notifications->count() > 0)
+                        <span class="notif-count" aria-label="{{ $notifications->count() }} notifikasi">{{ $notifications->count() }}</span>
+                        @endif
+
+                        <button type="button" class="notif-close" id="closeNotif" aria-label="Tutup notifikasi">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="notif-body">
 
                     @forelse($notifications as $b)
-                    <a href="/notifications" class="notif-item">
-
-                        <div>
+                    <a href="/notifications" class="notif-item notif-item--{{ $b->status }}" aria-label="Buka notifikasi {{ $b->treatment }}, status {{ ucfirst($b->status) }}">
+                        <span class="notif-copy">
                             <strong>{{ $b->treatment }}</strong>
-                            <p>{{ $b->booking_date }} • {{ $b->booking_time }}</p>
-                        </div>
+                            <small>{{ \Carbon\Carbon::parse($b->booking_date)->format('d M Y') }} · {{ substr($b->booking_time, 0, 5) }}</small>
+                            <small class="notif-hint">Lihat detail booking</small>
+                        </span>
 
                         <span class="status {{ $b->status }}">
                             {{ ucfirst($b->status) }}
                         </span>
 
+                        <i class="fa-solid fa-chevron-right notif-arrow" aria-hidden="true"></i>
                     </a>
 
                     @empty
-                    <p class="empty">Tidak ada notifikasi</p>
+                    <div class="notif-empty">
+                        <i class="fa-solid fa-bell-slash" aria-hidden="true"></i>
+                        <strong>Belum ada notifikasi</strong>
+                        <span>Notifikasi booking akan muncul di sini.</span>
+                    </div>
                     @endforelse
 
                 </div>
 
                 <a href="/notifications" class="see-all">
-                    Lihat Semua Notifikasi
+                    <span>Lihat Semua Notifikasi</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </a>
 
             </div>

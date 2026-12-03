@@ -1,6 +1,15 @@
 document.addEventListener("DOMContentLoaded", () => {
     const hamburger = document.getElementById("hamburger");
     const navbar = document.getElementById("navbar");
+    const header = document.querySelector("header");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const closeMobileNav = () => {
+        if (!navbar || !hamburger) return;
+
+        navbar.classList.remove("active");
+        hamburger.innerHTML = "☰";
+    };
 
     if (hamburger && navbar) {
         hamburger.addEventListener("click", () => {
@@ -13,6 +22,48 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
                 hamburger.innerHTML = "☰"; // Kembali ke menu bar
             }
+        });
+
+        // Smooth scroll untuk link navbar internal, sekaligus tutup menu mobile.
+        navbar.querySelectorAll('a[href^="#"]').forEach((link) => {
+            link.addEventListener("click", (event) => {
+                const href = link.getAttribute("href");
+
+                if (!href) return;
+
+                const scrollBehavior = prefersReducedMotion ? "auto" : "smooth";
+
+                if (href === "#") {
+                    event.preventDefault();
+
+                    window.scrollTo({
+                        top: 0,
+                        behavior: scrollBehavior
+                    });
+
+                    window.history.pushState(null, "", window.location.pathname + window.location.search);
+                    closeMobileNav();
+                    return;
+                }
+
+                const targetId = href.slice(1);
+                const target = document.getElementById(targetId);
+
+                if (!target) return;
+
+                event.preventDefault();
+
+                const headerOffset = header ? header.offsetHeight + 14 : 14;
+                const targetTop = target.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+
+                window.scrollTo({
+                    top: targetTop,
+                    behavior: scrollBehavior
+                });
+
+                window.history.pushState(null, "", href);
+                closeMobileNav();
+            });
         });
     }
 });
@@ -114,27 +165,44 @@ const notifPanel = document.getElementById("notifPanel");
 const closeNotif = document.getElementById("closeNotif");
 
 if (notifBtn && notifPanel) {
-    // open
-    notifBtn.addEventListener("click", () => {
-        notifPanel.classList.add("active");
+    const setNotifState = (isOpen) => {
+        notifPanel.classList.toggle("active", isOpen);
+        notifPanel.setAttribute("aria-hidden", String(!isOpen));
+        notifBtn.setAttribute("aria-expanded", String(isOpen));
+        notifBtn.classList.toggle("active", isOpen);
+    };
+
+    const closeNotifPanel = () => setNotifState(false);
+
+    // open / toggle
+    notifBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setNotifState(!notifPanel.classList.contains("active"));
     });
 
     // klik luar untuk close
-    document.addEventListener("click", function(e){
-        if(
-            !notifPanel.contains(e.target) &&
-            e.target !== notifBtn
-        ){
-            notifPanel.classList.remove("active");
+    document.addEventListener("click", (event) => {
+        if (
+            notifPanel.classList.contains("active") &&
+            !notifPanel.contains(event.target) &&
+            !notifBtn.contains(event.target)
+        ) {
+            closeNotifPanel();
         }
     });
-}
 
-// close button
-if (closeNotif && notifPanel) {
-    closeNotif.addEventListener("click", () => {
-        notifPanel.classList.remove("active");
+    // close dengan Escape
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && notifPanel.classList.contains("active")) {
+            closeNotifPanel();
+            notifBtn.focus();
+        }
     });
+
+    // close button
+    if (closeNotif) {
+        closeNotif.addEventListener("click", closeNotifPanel);
+    }
 }
 
 /* pilihan menu icon saat mode hp */
