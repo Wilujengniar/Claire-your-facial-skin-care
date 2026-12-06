@@ -167,6 +167,12 @@ Route::middleware(['auth', 'role:therapist'])->group(function () {
         'assignmentCard'
     ])->name('therapist.assignment.card');
 
+    // Mengambil ulang kalender My Schedule (untuk update realtime)
+    Route::get('/therapist/schedule/calendar', [
+        TherapistController::class,
+        'scheduleCalendar'
+    ])->name('therapist.schedule.calendar');
+
 
     // Profil Worker
     Route::get('/therapist/profile', [CustomerController::class, 'therapistProfile'])

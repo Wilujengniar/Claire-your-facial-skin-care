@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 
+use App\Events\AssignmentApproved;
 use App\Events\BookingCreated;
 use Illuminate\Support\Facades\Log;
 
@@ -125,7 +126,7 @@ class BookingController extends Controller
 
     public function approve($id)
     {
-        DB::transaction(function () use ($id) {
+        $assignment = DB::transaction(function () use ($id) {
 
             $booking = Booking::where('id', $id)
                 ->lockForUpdate()
@@ -164,7 +165,27 @@ class BookingController extends Controller
             $booking->update([
                 'status' => 'approved',
             ]);
+
+            return $assignment;
         });
+
+        // Kirim event realtime ke Worker setelah transaksi berhasil.
+        $assignment->load(['booking.user', 'therapist']);
+
+        AssignmentApproved::dispatch([
+            'id' => $assignment->id,
+            'booking_id' => $assignment->booking_id,
+            'therapist_id' => $assignment->therapist_id,
+            'customer' => $assignment->booking->user->name ?? 'Customer',
+            'treatment' => $assignment->booking->treatment,
+            'booking_date' => $assignment->booking->booking_date,
+            'booking_time' => $assignment->booking->booking_time,
+            'place' => $assignment->booking->place,
+            'address' => $assignment->booking->address,
+            'status' => $assignment->status,
+            'admin_status' => $assignment->admin_status,
+            'chat_url' => route('chat.open', $assignment->booking_id),
+        ]);
 
         return back()->with(
             'success',

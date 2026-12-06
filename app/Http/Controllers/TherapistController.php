@@ -367,4 +367,53 @@ class TherapistController extends Controller
             )->render(),
         ]);
     }
+
+    // =========================================
+    // MENGAMBIL ULANG KALENDER "MY SCHEDULE" WORKER
+    // =========================================
+    public function scheduleCalendar(\Illuminate\Http\Request $request)
+    {
+        $therapistId = Auth::id();
+
+        // Bulan yang sedang dilihat worker (YYYY-MM)
+        $month = $request->query('month');
+
+        $currentMonth = $month
+            ? Carbon::createFromFormat('Y-m', $month)->startOfMonth()
+            : Carbon::now()->startOfMonth();
+
+        $calendarStart = $currentMonth->copy()->startOfWeek(Carbon::MONDAY);
+        $calendarEnd = $currentMonth->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY);
+
+        $calendarAssignments = BookingAssignment::with(['booking.user'])
+            ->where('therapist_id', $therapistId)
+            ->whereIn('status', ['accepted', 'completed'])
+            ->whereHas('booking', function ($query) use ($calendarStart, $calendarEnd) {
+                $query->whereBetween('booking_date', [
+                    $calendarStart->toDateString(),
+                    $calendarEnd->toDateString(),
+                ]);
+            })
+            ->get()
+            ->groupBy(function ($assignment) {
+                return Carbon::parse(
+                    $assignment->booking->booking_date
+                )->format('Y-m-d');
+            });
+
+        $calendarDays = collect();
+
+        $totalDays = $calendarStart->diffInDays($calendarEnd) + 1;
+
+        for ($i = 0; $i < $totalDays; $i++) {
+            $calendarDays->push($calendarStart->copy()->addDays($i));
+        }
+
+        return response()->json([
+            'html' => view(
+                'partials-therapist-calendar',
+                compact('calendarAssignments', 'calendarDays', 'currentMonth')
+            )->render(),
+        ]);
+    }
 }

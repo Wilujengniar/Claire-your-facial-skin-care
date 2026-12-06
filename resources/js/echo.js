@@ -250,8 +250,16 @@ if (therapistDashboard && window.Echo) {
                     // Hapus pesan kosong
                     document.getElementById('emptyIncoming')?.remove();
 
-                    // Tambahkan kartu baru ke bagian paling atas
+                    // Kartu terbaru ditampilkan paling kiri
                     track.prepend(newCard);
+
+                    // Scroll ke paling kiri agar kartu terbaru langsung terlihat
+                    track.scrollLeft = 0;
+
+                    // Pastikan ulang setelah layout (scroll-snap)
+                    requestAnimationFrame(() => {
+                        track.scrollLeft = 0;
+                    });
 
                     // Perbarui jumlah pekerjaan masuk
                     if (countElement) {
@@ -277,8 +285,182 @@ if (therapistDashboard && window.Echo) {
                     console.error('Detail assignment:', event.assignment);
                     console.error('URL kartu:', cardUrlTemplate);
                 }
+            })
+            // =================================================
+            // ADMIN MENYETUJUI PENUGASAN -> REALTIME DI WORKER
+            // =================================================
+            .listen('.assignment.approved', async (event) => {
+
+                const assignment = event.assignment || {};
+
+                console.log('Penugasan disetujui Admin:', assignment);
+
+                // 1) Perbarui kartu penugasan bila sedang tampil
+                await refreshWorkerCard(assignment.id, cardUrlTemplate);
+
+                // 2) Perbarui kalender "My Schedule" secara realtime
+                await refreshSchedule();
+
+                // 3) Tambahkan customer ke daftar Chat tanpa reload
+                addChatItem(assignment);
             });
     }
+}
+
+// =====================================================
+// HELPER: PERBARUI KARTU PENUGASAN WORKER
+// =====================================================
+
+async function refreshWorkerCard(assignmentId, cardUrlTemplate) {
+    if (!assignmentId || !cardUrlTemplate) return;
+
+    const track = document.getElementById('incomingTrack');
+    if (!track) return;
+
+    const existing = track.querySelector(`[data-assignment-id="${assignmentId}"]`);
+    if (!existing) return; // kartu tidak sedang tampil, tidak perlu
+
+    try {
+        const url = cardUrlTemplate.replace('__ID__', assignmentId);
+
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+        if (!data.html) return;
+
+        const container = document.createElement('div');
+        container.innerHTML = data.html.trim();
+
+        const fresh = container.firstElementChild;
+        if (!fresh) return;
+
+        fresh.dataset.assignmentId = assignmentId;
+        existing.replaceWith(fresh);
+    } catch (error) {
+        console.error('Gagal memperbarui kartu penugasan:', error);
+    }
+}
+
+// =====================================================
+// HELPER: PERBARUI KALENDER "MY SCHEDULE" SECARA REALTIME
+// =====================================================
+
+async function refreshSchedule() {
+    const schedule = document.getElementById('bookings');
+    const wrap = document.getElementById('calendarWrap');
+    if (!schedule || !wrap) return;
+
+    const baseUrl = schedule.dataset.scheduleUrl;
+    if (!baseUrl) return;
+
+    const month = schedule.dataset.month || '';
+    const url = month
+        ? `${baseUrl}?month=${encodeURIComponent(month)}`
+        : baseUrl;
+
+    try {
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+        if (!data.html) return;
+
+        wrap.innerHTML = data.html;
+    } catch (error) {
+        console.error('Gagal memperbarui My Schedule:', error);
+    }
+}
+
+// =====================================================
+// HELPER: TAMBAHKAN ITEM CHAT SECARA REALTIME
+// =====================================================
+
+function addChatItem(assignment) {
+    const chatList = document.querySelector('#chats .chat-list');
+    if (!chatList) return;
+
+    const bookingId = assignment.booking_id;
+    if (!bookingId) return;
+
+    const url = assignment.chat_url || `${window.location.origin}/chat/booking/${bookingId}`;
+
+    // Hindari duplikat
+    const alreadyExists = Array.from(chatList.querySelectorAll('a.chat-item')).some((a) => {
+        const href = a.getAttribute('href') || '';
+        return href === url || href.endsWith(`/chat/booking/${bookingId}`);
+    });
+
+    if (alreadyExists) return;
+
+    const name = assignment.customer || 'Customer';
+    const initial = name.charAt(0).toUpperCase();
+    const treatment = assignment.treatment || '-';
+    const place = assignment.place === 'home' ? 'Home Service' : 'Klinik';
+    const time = (assignment.booking_time || '').substring(0, 5);
+
+    const palette = ['#ee8b7c', '#8c8cf0', '#7cc255', '#5fb0d4'];
+    const color = palette[Number(bookingId) % palette.length];
+
+    const item = document.createElement('a');
+    item.className = 'chat-item';
+    item.href = url;
+
+    item.innerHTML = `
+        <div class="avatar" style="background: ${color};">${escapeHtml(initial)}</div>
+        <div class="chat-info">
+            <strong>${escapeHtml(name)}</strong>
+            <span>${escapeHtml(treatment)} · ${escapeHtml(place)}</span>
+        </div>
+        <div class="chat-side">
+            <time>${escapeHtml(formatChatDate(assignment.booking_date))} · ${escapeHtml(time)}</time>
+            <span class="chat-go">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+            </span>
+        </div>
+    `;
+
+    // Hapus pesan kosong
+    document.querySelector('#chats .chat-empty')?.remove();
+
+    chatList.prepend(item);
+
+    // Perbarui jumlah percakapan
+    const countPill = document.querySelector('#chats .count-pill.green');
+    if (countPill) {
+        const total = chatList.querySelectorAll('a.chat-item').length;
+        countPill.textContent = `${total} Percakapan`;
+    }
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function formatChatDate(value) {
+    if (!value) return '-';
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return value;
+    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
 }
 
 console.log('Echo siap digunakan untuk booking, penugasan, dan chat.');
