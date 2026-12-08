@@ -781,6 +781,7 @@
             place-items: center;
             color: #fff;
             text-decoration: none;
+            transition: 0.2s;
         }
 
         .btn-round:hover {
@@ -1546,6 +1547,155 @@
             cursor: default;
         }
 
+
+        /* ================= TOMBOL TERIMA / TOLAK (tempel setelah .btn-reject di <style>) ================= */
+
+        .assignment-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .assignment-actions form {
+            margin: 0;
+        }
+
+        .assignment-actions .btn-accept,
+        .assignment-actions .btn-reject {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 14px;
+            border: 1.5px solid transparent;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+        }
+
+        .assignment-actions .btn-accept .ic,
+        .assignment-actions .btn-reject .ic {
+            width: 17px;
+            height: 17px;
+            stroke-width: 2.4;
+        }
+
+        /* Terima */
+        .assignment-actions .btn-accept {
+            background: var(--lime);
+            color: var(--lime-ink);
+            box-shadow: 0 6px 14px rgba(166, 214, 94, 0.35);
+        }
+
+        .assignment-actions .btn-accept:hover {
+            opacity: 1;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(166, 214, 94, 0.5);
+        }
+
+        .assignment-actions .btn-accept:active {
+            transform: translateY(0);
+        }
+
+        /* Tolak (summary dari <details>) */
+        .reject-box summary {
+            list-style: none;
+        }
+
+        .reject-box summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .assignment-actions .btn-reject {
+            background: #fff;
+            color: var(--bad);
+            border-color: #f1c4be;
+        }
+
+        .assignment-actions .btn-reject:hover {
+            opacity: 1;
+            background: var(--bad-bg);
+            border-color: var(--bad);
+        }
+
+        .reject-box[open] .btn-reject {
+            background: var(--bad-bg);
+            border-color: var(--bad);
+        }
+
+        /* Form alasan menolak */
+        .reject-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 14px;
+            border: 1px solid #f1c4be;
+            border-radius: 12px;
+            background: #fff;
+            animation: rejectIn 0.2s ease;
+        }
+
+        .reject-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--bad);
+        }
+
+        .reject-form .reject-reason {
+            margin-top: 0;
+            min-height: 78px;
+            line-height: 1.5;
+            border-radius: 10px;
+        }
+
+        .reject-form .reject-reason::placeholder {
+            color: #b9c0bb;
+        }
+
+        .reject-form .reject-reason:focus {
+            border-color: var(--bad);
+            box-shadow: 0 0 0 3px rgba(176, 58, 46, 0.12);
+        }
+
+        .btn-reject-confirm {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            background: var(--bad);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        .btn-reject-confirm:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        @keyframes rejectIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+        
+
+        /* tombol terima tolak pekerjaan bawah
+
         /* ================= RESPONSIVE ================= */
 
         @media (max-width: 1350px) {
@@ -1690,65 +1840,68 @@
 
 
 <body>
+
     <div
         id="therapistDashboard"
         data-therapist-id="{{ Auth::id() }}"
         data-card-url="{{ route('therapist.assignment.card', ['id' => '__ID__']) }}"></div>
 
+
     {{-- ================= FUNGSI AVATAR (FOTO + CADANGAN HURUF) ================= --}}
     @php
-    // Mencari alamat foto dari kolom "photo" di tabel users
-    $photoOf = function ($u) {
-    $path = $u->photo ?? null;
+        // Mencari alamat foto dari kolom "photo" di tabel users
+        $photoOf = function ($u) {
+            $path = $u->photo ?? null;
 
-    if (!$path) {
-    return null;
-    }
+            if (!$path) {
+                return null;
+            }
 
-    // Sudah berupa URL penuh
-    if (\Illuminate\Support\Str::startsWith($path, ['http://', 'https://'])) {
-    return $path;
-    }
+            // Sudah berupa URL penuh
+            if (\Illuminate\Support\Str::startsWith($path, ['http://', 'https://'])) {
+                return $path;
+            }
 
-    $path = ltrim($path, '/');
+            $path = ltrim($path, '/');
 
-    // Sudah diawali "storage/"
-    if (\Illuminate\Support\Str::startsWith($path, 'storage/')) {
-    return asset($path);
-    }
+            // Sudah diawali "storage/"
+            if (\Illuminate\Support\Str::startsWith($path, 'storage/')) {
+                return asset($path);
+            }
 
-    // File ada langsung di folder public/
-    if (file_exists(public_path($path))) {
-    return asset($path);
-    }
+            // File ada langsung di folder public/
+            if (file_exists(public_path($path))) {
+                return asset($path);
+            }
 
-    // Default Laravel: storage/app/public (lewat php artisan storage:link)
-    return asset('storage/' . $path);
-    };
+            // Default Laravel: storage/app/public (lewat php artisan storage:link)
+            return asset('storage/' . $path);
+        };
 
-    // Membuat avatar: huruf inisial di bawah, foto menutupinya.
-    // Kalau foto gagal dimuat, foto dihapus dan huruf inisial tetap tampil.
-    $avatar = function ($u, $color = null) use ($photoOf) {
-    $name = $u->name ?? 'Customer';
-    $initial = e(strtoupper(mb_substr($name, 0, 1)));
-    $style = $color ? ' style="background:' . e($color) . ';"' : '';
-    $url = $photoOf($u);
+        // Membuat avatar: huruf inisial di bawah, foto menutupinya.
+        // Kalau foto gagal dimuat, foto dihapus dan huruf inisial tetap tampil.
+        $avatar = function ($u, $color = null) use ($photoOf) {
+            $name = $u->name ?? 'Customer';
+            $initial = e(strtoupper(mb_substr($name, 0, 1)));
+            $style = $color ? ' style="background:' . e($color) . ';"' : '';
+            $url = $photoOf($u);
 
-    $img = $url
-    ? '<img src="' . e($url) . '" alt="' . e($name) . '" onerror="this.remove()">'
-    : '';
+            $img = $url
+                ? '<img src="' . e($url) . '" alt="' . e($name) . '" onerror="this.remove()">'
+                : '';
 
-    return new \Illuminate\Support\HtmlString(
-    '<div class="avatar"' . $style . '>' . $initial . $img . '</div>'
-    );
-    };
+            return new \Illuminate\Support\HtmlString(
+                '<div class="avatar"' . $style . '>' . $initial . $img . '</div>'
+            );
+        };
 
-    // Data ringkasan yang dipakai di beberapa bagian
-    $palette = ['#ee8b7c', '#8c8cf0', '#7cc255', '#5fb0d4'];
-    $pendingIncoming = $incomingAssignments->where('status', 'pending')->count();
-    $todayAssignments = $calendarAssignments->get(now()->format('Y-m-d'), collect());
-    $chatCount = $chatAssignments->count();
+        // Data ringkasan yang dipakai di beberapa bagian
+        $palette = ['#ee8b7c', '#8c8cf0', '#7cc255', '#5fb0d4'];
+        $pendingIncoming = $incomingAssignments->where('status', 'pending')->count();
+        $todayAssignments = $calendarAssignments->get(now()->format('Y-m-d'), collect());
+        $chatCount = $chatAssignments->count();
     @endphp
+
 
     <div class="shell">
 
@@ -1758,6 +1911,7 @@
             <div class="logo">C</div>
 
             <ul class="side-nav">
+
                 <li>
                     <a href="{{ route('therapist.dashboard') }}" class="active" data-spy="top" data-label="Dashboard" title="Dashboard">
                         <svg class="ic" viewBox="0 0 24 24">
@@ -1774,8 +1928,9 @@
                         <svg class="ic" viewBox="0 0 24 24">
                             <path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z" />
                         </svg>
+
                         @if($chatCount > 0)
-                        <span class="nav-badge">{{ $chatCount }}</span>
+                            <span class="nav-badge">{{ $chatCount }}</span>
                         @endif
                     </a>
                 </li>
@@ -1797,6 +1952,7 @@
                         </svg>
                     </a>
                 </li>
+
             </ul>
 
             <form action="{{ route('logout') }}" method="POST">
@@ -1837,30 +1993,31 @@
 
             <!-- SESSION MESSAGE -->
             @if(session('success'))
-            <div class="alert success">
-                {{ session('success') }}
-            </div>
+                <div class="alert success">
+                    {{ session('success') }}
+                </div>
             @endif
 
             @if(session('error'))
-            <div class="alert error">
-                {{ session('error') }}
-            </div>
+                <div class="alert error">
+                    {{ session('error') }}
+                </div>
             @endif
 
             @if($errors->any())
-            <div class="alert error">
-                <div>
-                    @foreach($errors->all() as $error)
-                    <div>{{ $error }}</div>
-                    @endforeach
+                <div class="alert error">
+                    <div>
+                        @foreach($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
             @endif
 
 
             <!-- RINGKASAN CEPAT -->
             <div class="quick">
+
                 <a href="#bookings">
                     <b>{{ $todayAssignments->count() }}</b> jadwal hari ini
                 </a>
@@ -1872,6 +2029,7 @@
                 <a href="#chats">
                     <b>{{ $chatCount }}</b> percakapan
                 </a>
+
             </div>
 
             <div class="search-note" id="searchNote" hidden>
@@ -1880,23 +2038,23 @@
 
 
             @php
-            $startAt = function ($item) {
-            return \Carbon\Carbon::parse($item->booking->booking_date)->format('Y-m-d')
-            . ' ' . substr($item->booking->booking_time, 0, 5);
-            };
+                $startAt = function ($item) {
+                    return \Carbon\Carbon::parse($item->booking->booking_date)->format('Y-m-d')
+                        . ' ' . substr($item->booking->booking_time, 0, 5);
+                };
 
-            // Maksimal 5 pekerjaan terdekat yang sudah disetujui admin
-            $upcomingAssignments = $calendarAssignments->flatten(1)
-            ->filter(function ($item) use ($startAt) {
-            return $item->status === 'accepted'
-            && $item->admin_status === 'approved'
-            && \Carbon\Carbon::parse($startAt($item))->gte(now());
-            })
-            ->sortBy(function ($item) use ($startAt) {
-            return $startAt($item);
-            })
-            ->values()
-            ->take(5);
+                // Maksimal 5 pekerjaan terdekat yang sudah disetujui admin
+                $upcomingAssignments = $calendarAssignments->flatten(1)
+                    ->filter(function ($item) use ($startAt) {
+                        return $item->status === 'accepted'
+                            && $item->admin_status === 'approved'
+                            && \Carbon\Carbon::parse($startAt($item))->gte(now());
+                    })
+                    ->sortBy(function ($item) use ($startAt) {
+                        return $startAt($item);
+                    })
+                    ->values()
+                    ->take(5);
             @endphp
 
 
@@ -1913,32 +2071,30 @@
                         <div class="title-right">
 
                             <span class="count-pill" id="incomingPendingCount">
-                                {{ $pendingIncoming }}
-                                Menunggu Respons
+                                {{ $pendingIncoming }} Menunggu Respons
                             </span>
 
                             @if($incomingAssignments->count() > 1)
-                            <div class="slider-btns">
-                                <button type="button" class="slider-btn" id="incomingPrev" aria-label="Sebelumnya">&lsaquo;</button>
-                                <button type="button" class="slider-btn" id="incomingNext" aria-label="Berikutnya">&rsaquo;</button>
-                            </div>
+                                <div class="slider-btns">
+                                    <button type="button" class="slider-btn" id="incomingPrev" aria-label="Sebelumnya">&lsaquo;</button>
+                                    <button type="button" class="slider-btn" id="incomingNext" aria-label="Berikutnya">&rsaquo;</button>
+                                </div>
                             @endif
 
                         </div>
 
                     </div>
 
-
                     <div class="incoming-track" id="incomingTrack">
 
                         @forelse($incomingAssignments as $assignment)
-                        @include('partials-therapist-assignment-card', [
-                        'assignment' => $assignment
-                        ])
+                            @include('partials-therapist-assignment-card', [
+                                'assignment' => $assignment
+                            ])
                         @empty
-                        <div class="empty-incoming" id="emptyIncoming">
-                            Belum ada pekerjaan masuk.
-                        </div>
+                            <div class="empty-incoming" id="emptyIncoming">
+                                Belum ada pekerjaan masuk.
+                            </div>
                         @endforelse
 
                     </div>
@@ -1951,96 +2107,99 @@
 
                     @if($upcomingAssignments->isNotEmpty())
 
-                    <div class="stack" id="stack">
+                        <div class="stack" id="stack">
 
-                        @foreach($upcomingAssignments as $item)
+                            @foreach($upcomingAssignments as $item)
 
-                        @php
-                        $nextBooking = $item->booking;
-                        @endphp
+                                @php
+                                    $nextBooking = $item->booking;
+                                @endphp
 
-                        <div class="feature stack-card" data-pos="{{ $loop->index }}">
+                                <div class="feature stack-card" data-pos="{{ $loop->index }}">
 
-                            <div class="feature-top">
-                                {!! $avatar($nextBooking->user) !!}
+                                    <div class="feature-top">
+                                        {!! $avatar($nextBooking->user) !!}
 
-                                <div>
-                                    <b>{{ $nextBooking->user->name ?? 'Customer' }}</b>
-                                    <small>{{ $nextBooking->place === 'home' ? 'Home Service' : 'Klinik' }} · {{ $nextBooking->phone ?? '-' }}</small>
+                                        <div>
+                                            <b>{{ $nextBooking->user->name ?? 'Customer' }}</b>
+                                            <small>{{ $nextBooking->place === 'home' ? 'Home Service' : 'Klinik' }} · {{ $nextBooking->phone ?? '-' }}</small>
+                                        </div>
+
+                                        <span class="feature-badge">
+                                            {{ $loop->first ? 'Terdekat' : 'Berikutnya' }}
+                                        </span>
+                                    </div>
+
+                                    <span class="label">Treatment</span>
+                                    <span class="value">{{ $nextBooking->treatment }}</span>
+
+                                    <div class="feature-meta">
+                                        <div>
+                                            <span class="label">Tanggal</span>
+                                            <span class="value">
+                                                {{ \Carbon\Carbon::parse($nextBooking->booking_date)->translatedFormat('d F Y') }}
+                                            </span>
+                                        </div>
+
+                                        <div>
+                                            <span class="label">Jam</span>
+                                            <span class="value">{{ substr($nextBooking->booking_time, 0, 5) }} WIB</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="feature-actions">
+
+                                        <a href="#bookings" class="btn-lime">Lihat Jadwal</a>
+
+                                        <a href="{{ route('chat.open', $nextBooking->id) }}"
+                                            class="btn-round"
+                                            title="Chat pelanggan"
+                                            aria-label="Chat dengan {{ $nextBooking->user->name ?? 'pelanggan' }}">
+                                            <svg class="ic" viewBox="0 0 24 24">
+                                                <path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z" />
+                                            </svg>
+                                        </a>
+
+                                    </div>
+
                                 </div>
 
-                                <span class="feature-badge">
-                                    {{ $loop->first ? 'Terdekat' : 'Berikutnya' }}
-                                </span>
-                            </div>
-
-                            <span class="label">Treatment</span>
-                            <span class="value">{{ $nextBooking->treatment }}</span>
-
-                            <div class="feature-meta">
-                                <div>
-                                    <span class="label">Tanggal</span>
-                                    <span class="value">
-                                        {{ \Carbon\Carbon::parse($nextBooking->booking_date)->translatedFormat('d F Y') }}
-                                    </span>
-                                </div>
-
-                                <div>
-                                    <span class="label">Jam</span>
-                                    <span class="value">{{ substr($nextBooking->booking_time, 0, 5) }} WIB</span>
-                                </div>
-                            </div>
-
-                            <div class="feature-actions">
-                                <a href="#bookings" class="btn-lime">Lihat Jadwal</a>
-
-                                @if($nextBooking->phone)
-                                <a href="tel:{{ $nextBooking->phone }}" class="btn-round" title="Hubungi pelanggan">
-                                    <svg class="ic" viewBox="0 0 24 24">
-                                        <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
-                                    </svg>
-                                </a>
-                                @endif
-                            </div>
+                            @endforeach
 
                         </div>
 
-                        @endforeach
-
-                    </div>
-
-                    @if($upcomingAssignments->count() > 1)
-                    <div class="stack-nav">
-                        <button type="button" class="slider-btn" id="stackPrev" aria-label="Sebelumnya">&lsaquo;</button>
-                        <span id="stackCounter">1 / {{ $upcomingAssignments->count() }}</span>
-                        <button type="button" class="slider-btn" id="stackNext" aria-label="Berikutnya">&rsaquo;</button>
-                    </div>
-                    @endif
+                        @if($upcomingAssignments->count() > 1)
+                            <div class="stack-nav">
+                                <button type="button" class="slider-btn" id="stackPrev" aria-label="Sebelumnya">&lsaquo;</button>
+                                <span id="stackCounter">1 / {{ $upcomingAssignments->count() }}</span>
+                                <button type="button" class="slider-btn" id="stackNext" aria-label="Berikutnya">&rsaquo;</button>
+                            </div>
+                        @endif
 
                     @else
 
-                    <div class="feature feature-static">
+                        <div class="feature feature-static">
 
-                        <div class="feature-top">
-                            {!! $avatar(Auth::user()) !!}
+                            <div class="feature-top">
+                                {!! $avatar(Auth::user()) !!}
 
-                            <div>
-                                <b>{{ Auth::user()->name }}</b>
-                                <small>Terapis CLAIRE</small>
+                                <div>
+                                    <b>{{ Auth::user()->name }}</b>
+                                    <small>Terapis CLAIRE</small>
+                                </div>
                             </div>
+
+                            <span class="label">Pekerjaan Terdekat</span>
+
+                            <p class="feature-empty">
+                                Belum ada jadwal mendatang yang disetujui admin.
+                            </p>
+
+                            <div class="feature-actions">
+                                <a href="#bookings" class="btn-lime">Lihat Jadwal</a>
+                            </div>
+
                         </div>
-
-                        <span class="label">Pekerjaan Terdekat</span>
-
-                        <p class="feature-empty">
-                            Belum ada jadwal mendatang yang disetujui admin.
-                        </p>
-
-                        <div class="feature-actions">
-                            <a href="#bookings" class="btn-lime">Lihat Jadwal</a>
-                        </div>
-
-                    </div>
 
                     @endif
 
@@ -2064,41 +2223,41 @@
 
                     @forelse($chatAssignments as $assignment)
 
-                    @php
-                    $booking = $assignment->booking;
-                    $customer = $booking->user;
-                    @endphp
+                        @php
+                            $booking = $assignment->booking;
+                            $customer = $booking->user;
+                        @endphp
 
-                    <a href="{{ route('chat.open', $booking->id) }}" class="chat-item">
+                        <a href="{{ route('chat.open', $booking->id) }}" class="chat-item">
 
-                        {!! $avatar($customer, $palette[$booking->id % 4]) !!}
+                            {!! $avatar($customer, $palette[$booking->id % 4]) !!}
 
-                        <div class="chat-info">
-                            <strong>{{ $customer->name ?? 'Customer' }}</strong>
-                            <span>{{ $booking->treatment }} · {{ $booking->place === 'home' ? 'Home Service' : 'Klinik' }}</span>
-                        </div>
+                            <div class="chat-info">
+                                <strong>{{ $customer->name ?? 'Customer' }}</strong>
+                                <span>{{ $booking->treatment }} · {{ $booking->place === 'home' ? 'Home Service' : 'Klinik' }}</span>
+                            </div>
 
-                        <div class="chat-side">
-                            <time>
-                                {{ \Carbon\Carbon::parse($booking->booking_date)->translatedFormat('d M') }}
-                                · {{ substr($booking->booking_time, 0, 5) }}
-                            </time>
+                            <div class="chat-side">
+                                <time>
+                                    {{ \Carbon\Carbon::parse($booking->booking_date)->translatedFormat('d M') }}
+                                    · {{ substr($booking->booking_time, 0, 5) }}
+                                </time>
 
-                            <span class="chat-go">
-                                <svg class="ic" viewBox="0 0 24 24">
-                                    <path d="M9 6l6 6-6 6" />
-                                </svg>
-                            </span>
-                        </div>
+                                <span class="chat-go">
+                                    <svg class="ic" viewBox="0 0 24 24">
+                                        <path d="M9 6l6 6-6 6" />
+                                    </svg>
+                                </span>
+                            </div>
 
-                    </a>
+                        </a>
 
                     @empty
 
-                    <div class="chat-empty">
-                        <p>Belum ada percakapan.</p>
-                        <small>Chat tersedia setelah penugasan disetujui Admin.</small>
-                    </div>
+                        <div class="chat-empty">
+                            <p>Belum ada percakapan.</p>
+                            <small>Chat tersedia setelah penugasan disetujui Admin.</small>
+                        </div>
 
                     @endforelse
 
@@ -2140,11 +2299,9 @@
 
                 </div>
 
-
                 <div id="calendarWrap">
                     @include('partials-therapist-calendar')
                 </div>
-
 
                 <!-- LEGEND -->
                 <div class="calendar-legend">
@@ -2188,6 +2345,7 @@
 
             <!-- KETERSEDIAAN -->
             <div>
+
                 <div class="right-title">
                     <h3>Ketersediaan</h3>
                 </div>
@@ -2196,9 +2354,9 @@
                     <div class="availability-row">
 
                         @if(Auth::user()->is_available)
-                        <span class="availability active">● Aktif</span>
+                            <span class="availability active">● Aktif</span>
                         @else
-                        <span class="availability inactive">● Nonaktif</span>
+                            <span class="availability inactive">● Nonaktif</span>
                         @endif
 
                         <form action="{{ route('therapist.toggleAvailability') }}" method="POST">
@@ -2211,18 +2369,20 @@
 
                     </div>
                 </div>
+
             </div>
 
 
-            <!-- STATISTICS -->
+            <!-- STATISTIK -->
             @php
-            $totalBase = max((int) $totalBooking, 1);
-            $pendingPct = round(((int) $pendingBooking / $totalBase) * 100);
-            $approvedPct = round(((int) $approvedBooking / $totalBase) * 100);
-            $completedPct = round(((int) $completedBooking / $totalBase) * 100);
+                $totalBase = max((int) $totalBooking, 1);
+                $pendingPct = round(((int) $pendingBooking / $totalBase) * 100);
+                $approvedPct = round(((int) $approvedBooking / $totalBase) * 100);
+                $completedPct = round(((int) $completedBooking / $totalBase) * 100);
             @endphp
 
             <div>
+
                 <div class="right-title">
                     <h3>Statistik Penugasan</h3>
                 </div>
@@ -2250,11 +2410,13 @@
                     </div>
 
                 </div>
+
             </div>
 
 
             <!-- JADWAL HARI INI -->
             <div>
+
                 <div class="right-title">
                     <h3>Jadwal Hari Ini</h3>
                     <a href="#bookings">Lihat semua</a>
@@ -2264,95 +2426,99 @@
 
                     @forelse($todayAssignments->sortBy(fn($item) => $item->booking->booking_time) as $assignment)
 
-                    @php
-                    $booking = $assignment->booking;
-                    @endphp
+                        @php
+                            $booking = $assignment->booking;
+                        @endphp
 
-                    <div class="today-item">
+                        <div class="today-item">
 
-                        <div class="today-person">
-                            {!! $avatar($booking->user, $palette[$booking->id % 4]) !!}
+                            <div class="today-person">
+                                {!! $avatar($booking->user, $palette[$booking->id % 4]) !!}
 
-                            <div>
-                                <b>{{ $booking->user->name ?? 'Customer' }}</b>
-                                <small>{{ $booking->treatment }} · {{ $booking->place === 'home' ? 'Home Service' : 'Klinik' }}</small>
+                                <div>
+                                    <b>{{ $booking->user->name ?? 'Customer' }}</b>
+                                    <small>{{ $booking->treatment }} · {{ $booking->place === 'home' ? 'Home Service' : 'Klinik' }}</small>
+                                </div>
                             </div>
+
+                            <div class="today-meta">
+                                <span>
+                                    <svg class="ic" viewBox="0 0 24 24">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                                        <path d="M16 2v4M8 2v4M3 10h18" />
+                                    </svg>
+                                    {{ \Carbon\Carbon::parse($booking->booking_date)->translatedFormat('d F Y') }}
+                                </span>
+
+                                <span>
+                                    <svg class="ic" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v5l3 2" />
+                                    </svg>
+                                    {{ substr($booking->booking_time, 0, 5) }}
+                                </span>
+                            </div>
+
+                            <div class="today-status">
+                                @if($assignment->status === 'completed')
+                                    <span class="assignment-status" style="background: var(--done-bg); color: var(--done);">Selesai</span>
+                                @elseif($assignment->status === 'accepted' && $assignment->admin_status === 'approved')
+                                    <span class="assignment-status" style="background: var(--ok-bg); color: var(--ok);">Disetujui Admin</span>
+                                @elseif($assignment->status === 'accepted' && $assignment->admin_status === 'pending')
+                                    <span class="assignment-status pending">Menunggu Persetujuan Admin</span>
+                                @elseif($assignment->status === 'accepted' && $assignment->admin_status === 'rejected')
+                                    <span class="assignment-status rejected">Ditolak Admin</span>
+                                @endif
+                            </div>
+
                         </div>
-
-                        <div class="today-meta">
-                            <span>
-                                <svg class="ic" viewBox="0 0 24 24">
-                                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                                    <path d="M16 2v4M8 2v4M3 10h18" />
-                                </svg>
-                                {{ \Carbon\Carbon::parse($booking->booking_date)->translatedFormat('d F Y') }}
-                            </span>
-
-                            <span>
-                                <svg class="ic" viewBox="0 0 24 24">
-                                    <circle cx="12" cy="12" r="9" />
-                                    <path d="M12 7v5l3 2" />
-                                </svg>
-                                {{ substr($booking->booking_time, 0, 5) }}
-                            </span>
-                        </div>
-
-                        <div class="today-status">
-                            @if($assignment->status === 'completed')
-                            <span class="assignment-status" style="background: var(--done-bg); color: var(--done);">Selesai</span>
-                            @elseif($assignment->status === 'accepted' && $assignment->admin_status === 'approved')
-                            <span class="assignment-status" style="background: var(--ok-bg); color: var(--ok);">Disetujui Admin</span>
-                            @elseif($assignment->status === 'accepted' && $assignment->admin_status === 'pending')
-                            <span class="assignment-status pending">Menunggu Persetujuan Admin</span>
-                            @elseif($assignment->status === 'accepted' && $assignment->admin_status === 'rejected')
-                            <span class="assignment-status rejected">Ditolak Admin</span>
-                            @endif
-                        </div>
-
-                    </div>
 
                     @empty
 
-                    <div class="today-empty">
-                        Tidak ada jadwal hari ini.
-                    </div>
+                        <div class="today-empty">
+                            Tidak ada jadwal hari ini.
+                        </div>
 
                     @endforelse
 
                     <a href="#bookings" class="btn-wide">Buka Kalender</a>
 
                 </div>
+
             </div>
 
 
             <!-- NOTIFIKASI TERBARU -->
             <div>
+
                 <div class="right-title">
                     <h3>Notifikasi Terbaru</h3>
                 </div>
 
                 @if($pendingIncoming > 0)
 
-                <a href="#incoming" class="notif">
-                    <div>
-                        <b>{{ $pendingIncoming }} pekerjaan menunggu respons</b>
-                        <small>Terima atau tolak di bagian Pekerjaan Masuk</small>
-                    </div>
-                    <svg class="ic" viewBox="0 0 24 24">
-                        <path d="M5 12h14M13 5l7 7-7 7" />
-                    </svg>
-                </a>
+                    <a href="#incoming" class="notif">
+                        <div>
+                            <b>{{ $pendingIncoming }} pekerjaan menunggu respons</b>
+                            <small>Terima atau tolak di bagian Pekerjaan Masuk</small>
+                        </div>
+
+                        <svg class="ic" viewBox="0 0 24 24">
+                            <path d="M5 12h14M13 5l7 7-7 7" />
+                        </svg>
+                    </a>
 
                 @else
 
-                <div class="notif plain">
-                    <div>
-                        <b>Tidak ada notifikasi baru</b>
-                        <small>Semua pekerjaan sudah direspons</small>
+                    <div class="notif plain">
+                        <div>
+                            <b>Tidak ada notifikasi baru</b>
+                            <small>Semua pekerjaan sudah direspons</small>
+                        </div>
                     </div>
-                </div>
 
                 @endif
+
             </div>
 
         </aside>
@@ -2444,6 +2610,7 @@
             if (alertBox.classList.contains('success')) {
                 setTimeout(function() {
                     alertBox.style.opacity = '0';
+
                     setTimeout(function() {
                         alertBox.remove();
                     }, 400);

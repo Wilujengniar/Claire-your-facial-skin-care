@@ -440,7 +440,7 @@
                                 alt="Anti Aging">
                         </div>
                         <div class="treatment-info">
-                            <h3>Anti-Aging Therapy</h3>
+                            <h3>Anti-Aging</h3>
                             <p>Reduce fine lines and improve skin elasticity with our latest technology.</p>
                             <button class="btn-treatment" onclick="openModal('anti-aging')">MORE INFO</button>
                         </div>
@@ -648,7 +648,7 @@
                                 <span
                                     class="inline-block bg-claireGold text-white text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-full font-medium mb-2">Youth
                                     Restore</span>
-                                <h3 class="text-2xl sm:text-3xl font-serif text-white">Anti-Aging Therapy</h3>
+                                <h3 class="text-2xl sm:text-3xl font-serif text-white">Anti-Aging </h3>
                             </div>
                         </div>
                     </div>

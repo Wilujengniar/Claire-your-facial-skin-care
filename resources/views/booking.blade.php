@@ -1271,17 +1271,17 @@
     // Daftar treatment: harga, ikon, animasi, warna tema, dan deskripsi singkat (contoh, silakan ubah)
     $treatments = [
         'Deep Cleansing Facial' => [
-            'price' => 150000, 'icon' => 'drop', 'anim' => 'bounce',
+            'price' => 250000, 'icon' => 'drop', 'anim' => 'bounce',
             'c1' => '#4a8f7b', 'c2' => '#2f6f68',
             'desc' => 'Membersihkan pori dan mengangkat kotoran hingga kulit terasa segar.',
         ],
         'Acne Facial' => [
-            'price' => 200000, 'icon' => 'shield', 'anim' => 'pulse',
+            'price' => 280000, 'icon' => 'shield', 'anim' => 'pulse',
             'c1' => '#3d8f9a', 'c2' => '#2c6482',
             'desc' => 'Perawatan untuk kulit berjerawat agar tampak lebih bersih dan tenang.',
         ],
-        'Brightening Facial' => [
-            'price' => 250000, 'icon' => 'sun', 'anim' => 'spin',
+        'Brightening Facial ' => [
+            'price' => 320000, 'icon' => 'sun', 'anim' => 'spin',
             'c1' => '#d9902f', 'c2' => '#b8662a',
             'desc' => 'Membantu kulit tampak lebih cerah, segar, dan bercahaya.',
         ],
