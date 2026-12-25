@@ -875,7 +875,7 @@
 
             <div class="table-header">
                 <h2>Recent Bookings</h2>
-                <p>Informasi dan pengelolaan pemesanan treatment CLAIRE</p>
+                <p>Informasi dan pengelolaan pemesanan treatment di CLAIRE</p>
             </div>
 
             @if(session('success'))
